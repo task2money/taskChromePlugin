@@ -1,6 +1,26 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
+test('browserLocaleFromNavigator prefers first supported language in navigator.languages', () => {
+  delete require.cache[require.resolve('../lib/i18n.js')]
+  const i18n = require('../lib/i18n.js')
+  const prev = globalThis.navigator
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { languages: ['ja-JP', 'en-US'], language: 'zh-CN' },
+  })
+  try {
+    assert.equal(i18n.browserLocaleFromNavigator(), 'en')
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { languages: ['zh-TW', 'zh-CN'], language: 'en' },
+    })
+    assert.equal(i18n.browserLocaleFromNavigator(), 'zh-CN')
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: prev })
+  }
+})
+
 test('applyPreferredLocaleFromProfile uses profile then ignores empty', () => {
   delete require.cache[require.resolve('../lib/i18n.js')]
   const i18n = require('../lib/i18n.js')
