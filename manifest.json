@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "祝你天天赚钱: 自动创新助手",
-  "version": "1.12.2",
+  "version": "1.12.3",
   "description": "在云端自动增加功能，修改bug，指哪改哪",
   "default_locale": "zh_CN",
   "commands": {
@@ -83,6 +83,7 @@
         "lib/source-map-locate.js",
         "lib/source-locate-evidence.js",
         "lib/source-locate-format.js",
+        "lib/element-picker-dom.js",
         "lib/element-picker.js",
         "lib/pick-additive-modifier.js",
         "lib/plugin-brand.js",
@@ -159,6 +160,7 @@
       ],
       "js": [
         "lib/content-boot-gate.js",
+        "lib/element-picker-dom.js",
         "lib/element-picker.js",
         "lib/pick-additive-modifier.js",
         "content/pick-frame.js"

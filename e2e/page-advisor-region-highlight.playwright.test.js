@@ -31,6 +31,7 @@ const LIB_FILES = [
   'lib/create-task-git-identity.js',
   'lib/branch-datalist.js',
   'lib/create-task-payload.js',
+  'lib/element-picker-dom.js',
   'lib/element-picker.js',
   'lib/pick-additive-modifier.js',
   'lib/plugin-brand.js',

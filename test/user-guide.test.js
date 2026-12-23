@@ -79,8 +79,12 @@ describe('UserGuide sections', () => {
     const section = UserGuide.SECTIONS.find((s) => s.id === 'element-pick');
     const blob = (section.steps || []).join('\n');
     assert.match(blob, /按住 ⌘\/Ctrl 再按下鼠标/);
+    assert.match(blob, /宿主表面/);
+    assert.match(blob, /data-testid/);
     const md = fs.readFileSync(path.join(__dirname, '../docs/USER_GUIDE.md'), 'utf8');
     assert.match(md, /按住 `⌘\/Ctrl` 再按下鼠标/);
+    assert.match(md, /宿主表面/);
+    assert.match(md, /data-testid/);
   });
 
   it('login 说明插件会话与网页登录互相独立', () => {

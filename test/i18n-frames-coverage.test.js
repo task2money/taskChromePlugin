@@ -3,8 +3,8 @@
 /**
  * all_frames 组（cs1）i18n 门禁（ADR-0089，OPT-20260919-009 第 10 批）。
  *
- * cs1 只加载 `content-boot-gate.js` / `lib/element-picker.js` /
- * `lib/pick-additive-modifier.js` / `content/pick-frame.js`，
+ * cs1 只加载 `content-boot-gate.js` / `lib/element-picker-dom.js` /
+ * `lib/element-picker.js` / `lib/pick-additive-modifier.js` / `content/pick-frame.js`，
  * **不加载任何 lib/i18n*.js**（顶层 cs0、扩展页与 SW 都加载），因此这些文件里
  * 裸写 `tx('k')` 会在子 frame 抛 ReferenceError。与 content 层沿用同一约定：
  * 只能内联 `typeof tx === 'function' ? tx('k') : '中文'` 兜底。
@@ -32,6 +32,7 @@ const {
 
 /** cs1（all_frames）注入组：这些文件必须容忍 tx() 不存在。 */
 const FRAMES_FILES = [
+  'lib/element-picker-dom.js',
   'lib/element-picker.js',
   'content/pick-frame.js',
   'lib/pick-additive-modifier.js',
@@ -52,6 +53,7 @@ const ALLOWED_UNPAIRED = [
   // 任务描述正文的默认值与脱敏标记（OPT-20260919-010）
   /^const DEFAULT_ADJUST_PROMPT = '[^']+';$/,
   /^visibleText = '\[敏感输入已省略\]';$/,
+  /^if \(isSensitive\) return '\[敏感输入已省略\]';$/,
 ];
 
 /** 返回 `function <name>(` 起、到函数体闭合大括号为止的 1-based 行区间。 */
@@ -96,11 +98,14 @@ describe('all_frames 组 i18n 门禁', () => {
   });
 
   it('已迁移的取词均走内联兜底写法', () => {
-    const pickFrame = fs.readFileSync(path.join(ROOT, FRAMES_FILES[1]), 'utf8');
+    const pickFrame = fs.readFileSync(path.join(ROOT, 'content/pick-frame.js'), 'utf8');
     assert.match(pickFrame, /typeof tx === 'function' \? tx\('pickFramePickerNotLoaded'\)/);
     assert.match(pickFrame, /typeof tx === 'function' \? tx\('pickFrameChildIframeNotFound'\)/);
 
-    const picker = fs.readFileSync(path.join(ROOT, FRAMES_FILES[0]), 'utf8');
+    const picker = [
+      fs.readFileSync(path.join(ROOT, 'lib/element-picker-dom.js'), 'utf8'),
+      fs.readFileSync(path.join(ROOT, 'lib/element-picker.js'), 'utf8'),
+    ].join('\n');
     const guarded = [...picker.matchAll(/typeof tx === 'function' \? tx\('([A-Za-z_]\w*)'/g)]
       .map((m) => m[1]);
     assert.ok(guarded.length >= 8, `element-picker 兜底取词仅 ${guarded.length} 处，疑似回退`);
@@ -134,6 +139,15 @@ describe('all_frames 组 i18n 门禁', () => {
       if (no >= from && no <= to) continue; // 任务描述正文（010）
       if (ALLOWED_UNPAIRED.some((re) => re.test(line))) continue;
       problems.push(`${rel} ${entry}`);
+    }
+    const domRel = 'lib/element-picker-dom.js';
+    const domSrc = fs.readFileSync(path.join(ROOT, domRel), 'utf8');
+    for (const entry of unpairedCjkLines(domSrc)) {
+      const m = /^\s*L(\d+): (.*)$/.exec(entry);
+      assert.ok(m, `扫描器输出格式变化: ${entry}`);
+      const line = m[2];
+      if (ALLOWED_UNPAIRED.some((re) => re.test(line))) continue;
+      problems.push(`${domRel} ${entry}`);
     }
     assert.deepEqual(
       problems,

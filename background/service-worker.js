@@ -32,6 +32,7 @@ importScripts(
   '../lib/capture-status.js',
   '../lib/captured-entries.js',
   '../lib/captured-buffer.js',
+  '../lib/element-picker-dom.js',
   '../lib/element-picker.js',
   '../lib/async-timeout.js',
   '../lib/login-finalize.js',
